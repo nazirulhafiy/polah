@@ -16,11 +16,9 @@ import { getRequest } from "@tanstack/react-start/server";
  *
  * We allow only: same-origin requests (this app's own client), non-browser
  * requests (SSR / server-to-server, which send no `Sec-Fetch-Site`), and
- * top-level GET navigations (how the OAuth callback and normal page loads
- * arrive). Every cross-site / same-site *scripted* request is rejected.
- * Together with `__Host-` cookies and Better Auth's `trustedOrigins`, this
- * closes the sibling-tenant attack surface. Enforced at the `authMiddleware`
- * chokepoint (see `middleware.ts`).
+ * top-level GET navigations. Every cross-site / same-site *scripted* request
+ * is rejected. Connector server calls in `src/lib/app-data/client.server.ts`
+ * use this guard.
  */
 export class CrossSiteRequestError extends Error {
   readonly status = 403;

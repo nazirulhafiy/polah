@@ -72,6 +72,10 @@ Hover (only when `hover: hover`): `.lift` shifts up-left and grows the shadow; t
 
 Built with TanStack Start `@tanstack/react-start` `^1.168.60`, `@tanstack/react-router` `^1.170.41`, and `@tanstack/router-plugin` `^1.168.42`. `1.168.60` is the patched release for CVE-2026-102989. The layout, colour, type, and motion on this page are the same as before that bump.
 
+## Sign-in
+
+The live homepage has no sign-in UI. This app does not serve `/api/auth` or `/auth/popup`. Unused Better Auth sign-in code is not in the tree.
+
 ## Analytics
 
 IDs, the internal cookie, and the Cloudflare `spa` flag live only in `data/analytics.json`. `src/lib/analytics/registry.ts` is the typed registry. `src/lib/analytics/loader.ts` is the only loader. `RootDocument` in `src/routes/__root.tsx` puts one `<script data-sn-analytics-loader>` in `<head>`.

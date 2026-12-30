@@ -12,7 +12,7 @@ The docs check (`.github/workflows/docs-check.yml`) enforces that on the watched
 
 `npm run dev` listens on `0.0.0.0:8080` (`vite.config.ts`). The dev server is the TanStack Start app: `src/router.tsx` and `src/routes/` are already in the tree. The only page route is `/` (`src/routes/index.tsx`).
 
-Do not add `src/routes/auth/popup.tsx`. `/auth/popup` is a dev-only Vite middleware (`authPopupPlugin` in `vite.config.ts`). A React page on that path would paint the app shell inside the sign-in popup.
+The homepage has no sign-in UI, and this app does not serve `/api/auth` or `/auth/popup`.
 
 ## Local commands
 
@@ -29,7 +29,7 @@ npm test
 
 - Do not document secret values. Environment docs list names only.
 - Cloudflare routing for `/sifir` and `/kracked` lives in the worker `polah-sifir-sprint-proxy`, which is not in this repo. `/balls` is proxied here, in `server/middleware/balls-proxy.ts`, to `https://hafiy.my/cat-pinball-game/`. The worker does not do that. See README § Routing.
-- `migrations/auth/0001_auth.sql` is not applied until it is copied to `migrations/`.
+- There is no auth schema in `migrations/`.
 
 ## Analytics (internal traffic)
 
