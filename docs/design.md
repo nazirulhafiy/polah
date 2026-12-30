@@ -72,11 +72,9 @@ Hover (only when `hover: hover`): `.lift` shifts up-left and grows the shadow; t
 
 Built with TanStack Start `@tanstack/react-start` `^1.168.60`, `@tanstack/react-router` `^1.170.41`, and `@tanstack/router-plugin` `^1.168.42`. `1.168.60` is the patched release for CVE-2026-102989. The layout, colour, type, and motion on this page are the same as before that bump.
 
-## Preview sign-in
+## Sign-in
 
-The homepage does not mount sign-in. The auth library still lives in `src/lib/auth/`. Live-preview OAuth uses a shared broker client whose id and secret are server environment variables `GROK_PREVIEW_CLIENT_ID` and `GROK_PREVIEW_CLIENT_SECRET` (`src/lib/auth/preview.ts`). Those names are listed with empty values in `.env.example`. They are not `VITE_` variables and must not enter the client bundle.
-
-Deployed apps keep using the per-app `GROK_AUTH_CLIENT_ID` / `GROK_AUTH_CLIENT_SECRET` pair when both are set. Preview has no hardcoded credential fallback. If preview sign-in runs without the preview variables (and without a complete `GROK_AUTH_*` pair), `/auth/popup` fails closed and returns an error that names the missing variables. Names only in docs; never values.
+The live homepage has no sign-in UI. This app does not serve `/api/auth` or `/auth/popup`. Unused Better Auth sign-in code is not in the tree.
 
 ## Analytics
 

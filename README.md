@@ -70,7 +70,7 @@ Pull requests run `.github/workflows/analytics-dist.yml`: `npm run build`, then 
 
 ## Environment variables
 
-Names only. Do not commit values. `.env` and `.env.*` are gitignored. `.env.example` lists names with empty values.
+Names only. Do not commit values. `.env` and `.env.*` are gitignored.
 
 The Vercel project’s env list was empty when these docs were written, and the latest production build logged that `DATABASE_URL` was unset, so migrations skipped.
 
@@ -78,19 +78,10 @@ The Vercel project’s env list was empty when these docs were written, and the 
 | --- | --- |
 | `DATABASE_URL` | Neon (Postgres) connection string. Unset or blank selects the embedded PGLite fallback. |
 | `VITE_PUBLIC_HOSTNAME` | Public hostname for canonical and Open Graph URLs. Set in `vercel.json` for this app. |
-| `VITE_AUTH_ENABLED` | The string `false` turns federated sign-in off. Any other value, including unset, leaves it on. |
 | `VITE_PROJECT_ID` | Optional project id read by the PWA helper. |
 | `VITE_OG_SERVICE_URL` | Optional Open Graph service URL read by the PWA helper. |
 | `VITE_STUN_URLS` | Optional comma-separated STUN URLs for `src/lib/multiplayer/p2p.ts`. The homepage does not use it. |
 | `GROK_PROJECT_ID` | Set on a published deploy. Absent means workspace preview (`src/lib/env.server.ts`). |
-| `GROK_AUTH_ISSUER` | Auth broker origin. Code falls back to the broker default in `src/lib/auth/preview.ts` when unset. |
-| `GROK_AUTH_CLIENT_ID` | Per-app broker client id. When set with `GROK_AUTH_CLIENT_SECRET`, this overrides the preview client. |
-| `GROK_AUTH_CLIENT_SECRET` | Per-app broker client secret. When set with `GROK_AUTH_CLIENT_ID`, this overrides the preview client. |
-| `GROK_PREVIEW_CLIENT_ID` | Shared live-preview broker client id. Server-only. Required for preview sign-in when the per-app `GROK_AUTH_*` pair is unset. |
-| `GROK_PREVIEW_CLIENT_SECRET` | Shared live-preview broker client secret. Server-only. Never commit a value. Missing preview credentials fail closed. |
-| `BETTER_AUTH_URL` | Public origin for Better Auth. Unset uses a per-request base URL. |
-| `BETTER_AUTH_SECRET` | Session signing secret. Unset in preview mints a process-local secret. |
-| `GROK_GATE_ORIGIN` | Optional gate issuer origin (`src/lib/auth/gate-identity.server.ts`). |
 | `GROK_CONNECTORS_URL` | Optional connectors API origin. |
 | `GROK_CONNECTOR_ACCESS_TOKEN` | Connector token. Production does not read this from the environment the same way preview does (`src/lib/app-data/client.server.ts`). |
 | `NODE_ENV` | Standard Node mode. |
@@ -110,23 +101,7 @@ Two backends, chosen in `src/lib/db.ts`:
 
 **On PGLite**, `src/lib/db.ts` applies the same top-level glob before the first query. In dev, `vite.config.ts` awaits that bootstrap when those files exist. With none, it skips PGLite startup.
 
-The only SQL file in the repo today is `migrations/auth/0001_auth.sql` (Better Auth tables). It stays out of both appliers until it is copied to `migrations/`. Copying it up is how sign-in persistence is turned on. A file already recorded under that basename is not applied again.
-
-## Sign-in
-
-The homepage does not render a sign-in control. `AuthProvider` in `src/routes/__root.tsx` is a passthrough. `SignInButtons` in `src/lib/auth/gates.tsx` is not mounted by any route. The generated route tree is only `/`.
-
-The sign-in library is still in the repo. `src/lib/auth/server.ts` builds a Better Auth instance (default base path `/api/auth`). There is no route file that mounts `auth.handler`, so this app does not serve `/api/auth/*` today.
-
-What the code does when auth is used:
-
-- Providers are Google (`grok-google`) and X (`grok-x`), in `src/lib/auth/providers.ts`. They go through the broker (`GROK_AUTH_ISSUER`). This app does not hold the Google or X client secrets.
-- `VITE_AUTH_ENABLED=false` disables that federation. `requireUserId` then returns the shared id `dev-user` only when `DATABASE_URL` is also unset. With a real database and auth off, it refuses (`src/lib/auth/verify.server.ts`).
-- Email and password are off (`emailAndPasswordEnabled` in `src/lib/auth/email-password.ts`).
-- Deployed sign-in, in `signIn()` (`src/lib/auth/client.ts`), is a full-page redirect via `authClient.signIn.oauth2`. That calls `/api/auth/*`, which is not mounted here.
-- On a `*.grok-sandbox.com` host, `signIn()` opens `/auth/popup`. That path exists only in `npm run dev`: the Vite plugin `authPopupPlugin` (`apply: "serve"`) handles it and calls `handleAuthPopupRequest`. The popup is not a React route, and the plugin is not part of the production build.
-- Session cookies use the `__Host-grok-auth.*` names. Live preview can also send `Authorization: Bearer` because iframe cookies are partitioned.
-- Preview without `GROK_AUTH_CLIENT_ID` / `GROK_AUTH_CLIENT_SECRET` reads `GROK_PREVIEW_CLIENT_ID` and `GROK_PREVIEW_CLIENT_SECRET` on the server (`src/lib/auth/preview.ts`). There is no hardcoded fallback. If either preview variable is missing, preview sign-in fails closed with an error that names the variables. Do not copy secret values into docs or chat.
+There is no SQL file under `migrations/` today, so both appliers skip schema work.
 
 ## Routing
 
